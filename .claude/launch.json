@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "business-app", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "playground",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "playground"],
+      "port": 4173
     }
   ]
 }
