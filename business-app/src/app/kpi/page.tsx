@@ -214,7 +214,7 @@ export default function KpiPage() {
                 setChartStart(null);
                 setChartEnd(null);
               }}
-              className={`${inputClass} w-auto`}
+              className={`${inputClass.replace("w-full", "")} w-auto`}
             >
               {periodOptions(periodType, projects).map((p) => (
                 <option key={p.value} value={p.value}>
@@ -281,7 +281,7 @@ export default function KpiPage() {
                   type="month"
                   value={gStart}
                   onChange={(e) => e.target.value && setChartStart(e.target.value)}
-                  className={`${inputClass} w-auto py-1`}
+                  className={`${inputClass.replace("w-full", "")} w-auto py-1`}
                 />
               </label>
               <label className="flex items-center gap-1 whitespace-nowrap">
@@ -290,7 +290,7 @@ export default function KpiPage() {
                   type="month"
                   value={gEnd}
                   onChange={(e) => e.target.value && setChartEnd(e.target.value)}
-                  className={`${inputClass} w-auto py-1`}
+                  className={`${inputClass.replace("w-full", "")} w-auto py-1`}
                 />
               </label>
             </div>
@@ -303,8 +303,8 @@ export default function KpiPage() {
                 <YAxis tickFormatter={axisYen} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={60} />
                 <Tooltip formatter={tooltipYen} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="sales" name="売上高" stroke={COLOR_SALES} strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="expected" name="売上高見込" stroke={COLOR_EXPECTED} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
+                <Line type="linear" dataKey="sales" name="売上高" stroke={COLOR_SALES} strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="linear" dataKey="expected" name="売上高見込" stroke={COLOR_EXPECTED} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
