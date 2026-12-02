@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アプリの配色 プレイグラウンド</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif; color:#1e293b; background:#e2e8f0; }
+  .wrap { display:grid; grid-template-columns: 300px 1fr; height:100vh; }
+  aside.ctrl { background:#fff; border-right:1px solid #e2e8f0; overflow-y:auto; padding:16px; font-size:13px; }
+  .ctrl h1 { font-size:16px; margin:0 0 4px; }
+  .ctrl .sub { font-size:12px; color:#64748b; margin:0 0 10px; }
+  .ctrl h3 { font-size:12px; color:#64748b; margin:16px 0 8px; border-top:1px solid #e2e8f0; padding-top:12px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0; }
+  .row input[type=color] { width:44px; height:26px; border:1px solid #cbd5e1; border-radius:6px; padding:0; background:none; cursor:pointer; }
+  .row input[type=range] { width:130px; }
+  .row select { width:130px; font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:6px; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; }
+  .presets button { display:flex; align-items:center; gap:6px; font-size:12px; padding:4px 9px 4px 4px; border:1px solid #cbd5e1; background:#fff; border-radius:999px; cursor:pointer; }
+  .presets button:hover { border-color:#64748b; }
+  .presets i { width:18px; height:18px; border-radius:50%; display:inline-block; }
+  .right { overflow-y:auto; padding:18px; }
+  .prompt { margin-top:16px; background:#fff; border-radius:14px; padding:14px 16px; }
+  .prompt h2 { font-size:14px; margin:0 0 8px; }
+  .prompt pre { white-space:pre-wrap; background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; font-size:12.5px; line-height:1.65; margin:0; font-family:inherit; }
+  .copy { margin-top:8px; padding:8px 14px; background:#0f172a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:13px; }
+
+  /* ---- アプリのプレビュー（CSS変数で色を切り替え） ---- */
+  .app { border-radius:14px; overflow:hidden; height:600px; display:flex; flex-direction:column; background:var(--bg); box-shadow:0 10px 30px rgba(15,23,42,.15); color:var(--ink); }
+  .app header { height:60px; display:flex; align-items:center; gap:10px; padding:0 20px; color:var(--on-bg); }
+  .app header img { width:36px; height:36px; }
+  .app header b { font-size:18px; letter-spacing:.04em; }
+  .app header small { font-size:13px; opacity:.8; margin-left:4px; }
+  .app .body { flex:1; display:flex; min-height:0; }
+  .app nav { width:210px; padding:6px 12px; display:flex; flex-direction:column; color:var(--on-bg); }
+  .app nav p { font-size:11px; opacity:.6; margin:4px 10px 8px; font-weight:600; }
+  .app nav a { display:block; padding:9px 12px; border-radius:12px; font-size:13px; font-weight:600; margin-bottom:4px; cursor:default; }
+  .app nav a.on { background:var(--nav-active); }
+  .app nav .acct { margin-top:auto; border-top:1px solid var(--nav-line); padding:10px 4px 8px; display:flex; gap:8px; align-items:center; font-size:12px; font-weight:600; }
+  .app nav .acct span { width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,.7); display:grid; place-items:center; font-size:11px; color:#fff; }
+  .app main { flex:1; background:var(--main); border-top-left-radius:24px; padding:22px 24px; overflow:hidden; }
+  .app h2 { margin:0; font-size:20px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .btn { background:var(--b500); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:600; font-size:13px; }
+  .btn2 { background:#fff; color:#334155; border:1px solid #e2e8f0; border-radius:8px; padding:8px 14px; font-weight:600; font-size:13px; margin-right:6px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+  .kpi { background:var(--card); border-radius:14px; padding:12px 14px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .kpi small { color:#64748b; font-size:11px; }
+  .kpi div { font-size:20px; font-weight:700; margin-top:2px; }
+  .kpi .bar { height:6px; background:#e2e8f0; border-radius:9px; margin-top:8px; overflow:hidden; }
+  .kpi .bar i { display:block; height:100%; width:62%; background:var(--b500); }
+  .kpi .up { color:var(--b700); font-size:11px; font-weight:600; }
+  .cols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .col { border:1px solid #e2e8f0; border-top-width:4px; border-radius:12px; background:var(--col); padding:10px; }
+  .col h4 { margin:0 0 8px; font-size:13px; display:flex; justify-content:space-between; }
+  .col h4 em { font-style:normal; background:#fff; border-radius:99px; padding:0 8px; font-size:11px; color:#64748b; }
+  .item { background:var(--card); border:1px solid #e2e8f0; border-radius:9px; padding:9px 10px; margin-bottom:7px; }
+  .item b { font-size:13px; display:block; }
+  .item small { font-size:11px; color:#64748b; }
+  .item .foot { display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:11px; color:#64748b; }
+  .item .foot strong { color:#334155; }
+  .badge { font-size:10px; padding:1px 7px; border-radius:99px; font-weight:600; white-space:nowrap; }
+  .item .foot strong { white-space:nowrap; }
+  .b-ns { background:#f1f5f9; color:#475569; } .b-ip { background:#fef3c7; color:#b45309; } .b-done { background:var(--b100); color:var(--b700); }
+  .link { color:var(--b700); font-weight:600; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="ctrl">
+    <h1>アプリの配色 プレイグラウンド</h1>
+    <p class="sub">色を変えると右のアプリ画面がすぐ変わります。決まったら下の指示文をコピーしてチャットに貼ってください。</p>
+
+    <h3>プリセット</h3>
+    <div class="presets" id="presets"></div>
+
+    <h3>背景（ヘッダー・サイドバー）</h3>
+    <label class="row">塗り方
+      <select id="bgMode"><option value="grad">グラデーション</option><option value="solid">単色</option></select></label>
+    <label class="row">上の色 <input type="color" id="bg1"></label>
+    <label class="row" id="rowBg2">中間の色 <input type="color" id="bg2"></label>
+    <label class="row" id="rowBg3">下の色 <input type="color" id="bg3"></label>
+    <label class="row">背景の上の文字色 <input type="color" id="onBg"></label>
+    <label class="row">選択中メニューの濃さ <input type="range" id="navAlpha" min="5" max="45" step="1"></label>
+
+    <h3>メインカラー（ボタン・グラフ・完了など）</h3>
+    <label class="row">メインカラー <input type="color" id="brand"></label>
+    <p class="sub" style="margin:2px 0 0">薄い色・濃い色は自動で作ります</p>
+
+    <h3>中身の部分</h3>
+    <label class="row">メイン領域の背景 <input type="color" id="main"></label>
+    <label class="row">カードの背景 <input type="color" id="card"></label>
+    <label class="row">文字の色 <input type="color" id="ink"></label>
+  </aside>
+
+  <div class="right">
+    <div class="app" id="app">
+      <header><img src="logo.png" alt=""><b>AOYAMA</b><small>業務支援</small></header>
+      <div class="body">
+        <nav>
+          <p>メインメニュー</p>
+          <a class="on">📁　案件一覧</a>
+          <a>👥　顧客・案件管理</a>
+          <a>📊　KPI分析</a>
+          <a>📖　ナレッジ・外部情報</a>
+          <div class="acct"><span>D</span>demo@example.com</div>
+        </nav>
+        <main>
+          <div class="top"><h2>案件一覧</h2><div><button class="btn2">キャンセル</button><button class="btn">＋ 新規登録</button></div></div>
+          <div class="kpis">
+            <div class="kpi"><small>売上高（2026年度）</small><div>¥13,400,000</div><span class="up">▲ 前年度比 +18.6%</span></div>
+            <div class="kpi"><small>目標達成率</small><div>62%</div><div class="bar"><i></i></div></div>
+            <div class="kpi"><small>売上高見込</small><div>¥30,600,000</div><span class="link">詳しく見る →</span></div>
+          </div>
+          <div class="cols">
+            <div class="col" style="border-top-color:#94a3b8"><h4>未着手 <em>4件</em></h4>
+              <div class="item"><b>Webサイトリニューアル</b><small>みどり不動産株式会社</small><div class="foot"><span class="badge b-ns">未着手</span><strong>¥1,500,000</strong></div></div>
+              <div class="item"><b>電子カルテ連携</b><small>ひかりクリニック</small><div class="foot"><span class="badge b-ns">未着手</span><strong>¥2,200,000</strong></div></div>
+            </div>
+            <div class="col" style="border-top-color:#fbbf24"><h4>進行中 <em>6件</em></h4>
+              <div class="item"><b>営業支援ツール導入</b><small>株式会社サンプル商事</small><div class="foot"><span class="badge b-ip">進行中</span><strong>¥3,200,000</strong></div></div>
+              <div class="item"><b>RPA導入支援</b><small>株式会社クラウドテック</small><div class="foot"><span class="badge b-ip">進行中</span><strong>¥2,700,000</strong></div></div>
+            </div>
+            <div class="col" id="colDone"><h4>完了 <em>10件</em></h4>
+              <div class="item"><b>基幹システム刷新</b><small>株式会社サンプル商事</small><div class="foot"><span class="badge b-done">完了</span><strong>¥4,800,000</strong></div></div>
+              <div class="item"><b>生産管理ダッシュボード構築</b><small>テスト工業株式会社</small><div class="foot"><span class="badge b-done">完了</span><strong>¥2,600,000</strong></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="prompt">
+      <h2>Claude への指示文</h2>
+      <pre id="prompt"></pre>
+      <button class="copy" id="copy">コピー</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = { bgMode:"grad", bg1:"#1f9a87", bg2:"#26838f", bg3:"#2d5f9a", onBg:"#ffffff", navAlpha:25,
+  brand:"#2bb193", main:"#f8fafc", card:"#ffffff", ink:"#1e293b" };
+const PRESETS = [
+  { name:"今のアプリ", v:{} },
+  { name:"黒×金（ロゴに合わせる）", v:{ bg1:"#1c1917", bg2:"#292524", bg3:"#0c0a09", onBg:"#f5d78e", brand:"#a8841c", main:"#faf7f0", navAlpha:18 } },
+  { name:"ネイビー", v:{ bg1:"#1e3a8a", bg2:"#1e3a8a", bg3:"#172554", brand:"#2563eb", main:"#f8fafc" } },
+  { name:"ナチュラル", v:{ bg1:"#6b8f71", bg2:"#5f7f66", bg3:"#4a6350", brand:"#5c8d5f", main:"#faf8f3", card:"#ffffff", ink:"#292524" } },
+  { name:"モノトーン", v:{ bgMode:"solid", bg1:"#1f2937", onBg:"#f9fafb", brand:"#374151", main:"#f3f4f6", navAlpha:15 } },
+  { name:"ワインレッド", v:{ bg1:"#7f1d3a", bg2:"#6b1730", bg3:"#3f0d1d", brand:"#9f1d48", main:"#fdf8f9", onBg:"#fff1f2" } },
+];
+let s = { ...DEFAULTS };
+const $ = id => document.getElementById(id);
+
+// ---- 色の計算 ----
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const rgb2hex = a => "#" + a.map(v => Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+const mix = (h, to, t) => { const a=hex2rgb(h), b=hex2rgb(to); return rgb2hex(a.map((v,i)=>v+(b[i]-v)*t)); };
+function scale(base){
+  return { 50:mix(base,"#ffffff",.92), 100:mix(base,"#ffffff",.82), 200:mix(base,"#ffffff",.64), 300:mix(base,"#ffffff",.45),
+    400:mix(base,"#ffffff",.2), 500:base, 600:mix(base,"#000000",.18), 700:mix(base,"#000000",.34) };
+}
+const lum = h => { const [r,g,b]=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}); return .2126*r+.7152*g+.0722*b; };
+const contrast = (a,b) => { const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p); return (x+.05)/(y+.05); };
+
+function render(){
+  const app = $("app").style, sc = scale(s.brand);
+  const bg = s.bgMode==="solid" ? s.bg1 : `linear-gradient(180deg, ${s.bg1} 0%, ${s.bg2} 45%, ${s.bg3} 100%)`;
+  app.setProperty("--bg", bg);
+  app.setProperty("--on-bg", s.onBg);
+  const on = hex2rgb(s.onBg).join(",");
+  app.setProperty("--nav-active", `rgba(${on},${s.navAlpha/100})`);
+  app.setProperty("--nav-line", `rgba(${on},.2)`);
+  app.setProperty("--main", s.main); app.setProperty("--card", s.card); app.setProperty("--ink", s.ink);
+  app.setProperty("--col", mix(s.main,"#64748b",.08));
+  for (const k of [100,500,700]) app.setProperty("--b"+k, sc[k]);
+  $("colDone").style.borderTopColor = sc[500];
+  $("rowBg2").style.display = $("rowBg3").style.display = s.bgMode==="solid" ? "none" : "";
+  buildPrompt(sc);
+}
+
+function buildPrompt(sc){
+  const lines = [];
+  const changed = k => s[k] !== DEFAULTS[k];
+  if (["bgMode","bg1","bg2","bg3"].some(changed)) {
+    lines.push(s.bgMode==="solid"
+      ? `・画面全体の背景（globals.css の .app-bg）を単色 ${s.bg1} にする`
+      : `・画面全体の背景（globals.css の .app-bg）を縦グラデーション ${s.bg1}（上）→ ${s.bg2}（45%）→ ${s.bg3}（下）にする`);
+    lines.push(`・スマホでサイドバーを開いたときの背景（AppShell.tsx の bg-[#1f8a85]）も ${s.bgMode==="solid"?s.bg1:s.bg2} に合わせる`);
+  }
+  if (changed("onBg")) lines.push(`・ヘッダーとサイドバーの文字・アイコンの色を白から ${s.onBg} にする`);
+  if (changed("navAlpha")) lines.push(`・サイドバーで選択中のメニューの背景の濃さを ${s.navAlpha}% にする（今は25%）`);
+  if (changed("brand")) {
+    lines.push(`・メインカラー（globals.css の --color-brand-*）を ${s.brand} 系にする。濃淡は次の値：`);
+    lines.push("  " + Object.entries(sc).map(([k,v])=>`${k}: ${v}`).join(" / "));
+    lines.push("・KPI画面のグラフの「売上高」の色（COLOR_SALES）もメインカラーに合わせる");
+  }
+  if (changed("main")) lines.push(`・メイン領域の背景（bg-slate-50）を ${s.main} にする`);
+  if (changed("card")) lines.push(`・カードの背景を白から ${s.card} にする`);
+  if (changed("ink")) lines.push(`・基本の文字色（body の color）を ${s.ink} にする`);
+
+  const warn = [];
+  if (contrast(s.onBg, s.bg1) < 3) warn.push("ヘッダーの文字と背景の色が近く、読みにくい可能性があります");
+  if (contrast("#ffffff", s.brand) < 3) warn.push("メインカラーが明るく、ボタンの白い文字が読みにくい可能性があります");
+
+  $("prompt").textContent = lines.length
+    ? "アプリの配色を次のように変更してください。\n" + lines.join("\n") + (warn.length ? "\n\n（注意）" + warn.join("。") : "")
+    : "今のアプリと同じ配色です。左の色を変えると、ここに指示文が出ます。";
+}
+
+function sync(){ for (const k in DEFAULTS) { const el=$(k); if (el) el.value = s[k]; } }
+for (const k in DEFAULTS) {
+  const el = $(k);
+  el.addEventListener("input", () => { s[k] = el.type==="range" ? Number(el.value) : el.value; render(); });
+}
+PRESETS.forEach(p => {
+  const v = { ...DEFAULTS, ...p.v };
+  const b = document.createElement("button");
+  b.innerHTML = `<i style="background:${v.bgMode==="solid"?v.bg1:`linear-gradient(135deg,${v.bg1},${v.bg3})`};box-shadow:inset -6px -6px 0 ${v.brand}"></i>${p.name}`;
+  b.onclick = () => { s = v; sync(); render(); };
+  $("presets").appendChild(b);
+});
+$("copy").onclick = async () => { await navigator.clipboard.writeText($("prompt").textContent); $("copy").textContent="コピーしました"; setTimeout(()=>$("copy").textContent="コピー",1500); };
+sync(); render();
+</script>
+</body>
+</html>
