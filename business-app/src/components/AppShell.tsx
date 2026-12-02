@@ -8,6 +8,7 @@ import {
   Menu,
   Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -28,7 +29,7 @@ const PUBLIC_PATHS = ["/login", "/set-password"];
 export function Logo() {
   return (
     <div className="flex items-center gap-2 text-white">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-white/20 text-sm font-black">A</span>
+      <Image src="/logo.png" alt="" width={36} height={36} priority className="size-9 shrink-0 drop-shadow-sm" />
       <span className="text-lg font-bold tracking-wide">
         AOYAMA <span className="text-sm font-medium opacity-80">業務支援</span>
       </span>
