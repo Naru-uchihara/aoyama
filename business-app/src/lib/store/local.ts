@@ -10,7 +10,7 @@ import type {
 } from "@/lib/types";
 import { createSeedData } from "./seed";
 
-const KEY = "aoyama-demo-data-v1";
+const KEY = "aoyama-demo-data-v2"; // 初期データを変えたら番号を上げる（古い保存データを読み直させる）
 
 type Db = {
   projects: Project[];
