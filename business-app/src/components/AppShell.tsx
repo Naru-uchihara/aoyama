@@ -3,7 +3,7 @@
 import {
   BarChart3,
   BookOpen,
-  ChevronDown,
+  ChevronUp,
   FolderKanban,
   LogOut,
   Menu,
@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-bg flex h-full flex-col">
       {/* ヘッダー */}
-      <header className="flex h-16 shrink-0 items-center justify-between px-4 md:px-6">
+      <header className="flex h-16 shrink-0 items-center px-4 md:px-6">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -96,46 +96,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
           <Logo />
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold text-white hover:bg-white/15"
-            >
-              <span className="flex size-8 items-center justify-center rounded-full bg-slate-900/70 text-xs">
-                {user.email.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="hidden max-w-48 truncate sm:inline">{user.email}</span>
-              <ChevronDown className="size-4" />
-            </button>
-            {menuOpen && (
-              <div className="absolute right-0 z-40 mt-1 w-56 rounded-lg bg-white py-1 shadow-lg">
-                {isDemoMode && (
-                  // ヘッダーには出さず、メニューを開いたときだけ保存先を知らせる
-                  <p className="border-b border-slate-100 px-4 py-2 text-xs text-amber-700">
-                    デモモード：データはこのブラウザにのみ保存されます
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={logout}
-                  disabled={isDemoMode}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:text-slate-300"
-                >
-                  <LogOut className="size-4" />
-                  ログアウト
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
         {/* サイドバー */}
         <nav
-          className={`${navOpen ? "block" : "hidden"} absolute top-16 bottom-0 left-0 z-30 w-60 shrink-0 bg-[#1f8a85] px-3 pt-2 md:static md:block md:bg-transparent`}
+          className={`${navOpen ? "flex" : "hidden"} absolute top-16 bottom-0 left-0 z-30 w-60 shrink-0 flex-col bg-[#1f8a85] px-3 pt-2 pb-4 md:static md:flex md:bg-transparent`}
         >
           <p className="px-3 pb-2 text-xs font-semibold text-white/60">メインメニュー</p>
           <ul className="space-y-1">
@@ -157,6 +123,41 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </ul>
+
+          {/* アカウント（サイドバー下部） */}
+          <div className="relative mt-auto border-t border-white/20 pt-3">
+            {menuOpen && (
+              <div className="absolute right-0 bottom-full left-0 z-40 mb-1 rounded-lg bg-white py-1 shadow-lg">
+                {isDemoMode && (
+                  // メニューを開いたときだけ保存先を知らせる
+                  <p className="border-b border-slate-100 px-4 py-2 text-xs text-amber-700">
+                    デモモード：データはこのブラウザにのみ保存されます
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={logout}
+                  disabled={isDemoMode}
+                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:text-slate-300"
+                >
+                  <LogOut className="size-4" />
+                  ログアウト
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm font-semibold text-white hover:bg-white/10"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-900/70 text-xs">
+                {user.email.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{user.email}</span>
+              <ChevronUp className="size-4 shrink-0" />
+            </button>
+          </div>
         </nav>
 
         {/* メイン領域 */}
