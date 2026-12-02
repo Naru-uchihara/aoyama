@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* 参考デザインに合わせたティール系のブランドカラー */
+@theme {
+  --color-brand-50: #ecfbf7;
+  --color-brand-100: #d0f4ea;
+  --color-brand-200: #a3e8d6;
+  --color-brand-300: #6fd6bf;
+  --color-brand-400: #3fbfa5;
+  --color-brand-500: #2bb193;
+  --color-brand-600: #1f9079;
+  --color-brand-700: #1c7363;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo,
+    system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  color: #1e293b;
+  font-family: var(--font-sans);
+}
+
+/* 画面全体の背景：緑（ティール）から青への縦グラデーション */
+.app-bg {
+  background: linear-gradient(180deg, #1f9a87 0%, #26838f 45%, #2d5f9a 100%);
+}
