@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, Field, inputClass, Modal, StatusBadge } from "@/components/ui";
 import { matches } from "@/lib/format";
+import { formatPostalCode, postalDigits, searchAddress } from "@/lib/zipcloud";
 import type { Customer, CustomerInput, Project } from "@/lib/types";
 
 export const EMPTY_CUSTOMER: CustomerInput = {
@@ -12,6 +13,7 @@ export const EMPTY_CUSTOMER: CustomerInput = {
   contactPerson: "",
   phone: "",
   email: "",
+  postalCode: "",
   address: "",
   note: "",
 };
@@ -149,21 +151,54 @@ function CustomerModalBody({
     contactPerson: initial.contactPerson,
     phone: initial.phone,
     email: initial.email,
+    postalCode: initial.postalCode ?? "",
     address: initial.address,
     note: initial.note,
   });
   const [projectIds, setProjectIds] = useState(initialProjectIds);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [zip, setZip] = useState<{ state: "idle" | "loading" | "done" | "error"; message?: string }>({
+    state: "idle",
+  });
+  const zipRequest = useRef(0);
 
   const set = (key: keyof CustomerInput, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
+  /** 郵便番号から住所を調べて住所欄に入れる */
+  const lookupAddress = async (postalCode: string) => {
+    const id = ++zipRequest.current; // 連続入力時は最後の検索結果だけを使う
+    setZip({ state: "loading" });
+    try {
+      const found = await searchAddress(postalCode);
+      if (id !== zipRequest.current) return;
+      if (!found) return setZip({ state: "error", message: "該当する住所が見つかりませんでした" });
+      // 番地まで入力済みで町域が同じなら上書きしない
+      setForm((f) => (f.address.startsWith(found) ? f : { ...f, address: found }));
+      setZip({ state: "done", message: "住所を入力しました。番地・建物名を続けて入力してください" });
+    } catch (e) {
+      if (id !== zipRequest.current) return;
+      setZip({ state: "error", message: e instanceof Error ? e.message : "住所の検索に失敗しました" });
+    }
+  };
+
+  const changePostalCode = (value: string) => {
+    set("postalCode", value);
+    if (postalDigits(value).length === 7) lookupAddress(value);
+    else {
+      zipRequest.current++;
+      setZip({ state: "idle" });
+    }
+  };
+
   const submit = async () => {
     if (!form.name.trim()) return setError("顧客名を入力してください");
+    const digits = postalDigits(form.postalCode);
+    if (form.postalCode.trim() && digits.length !== 7) return setError("郵便番号は7桁の数字で入力してください");
     setBusy(true);
     setError(null);
     try {
-      await onSubmit({ ...form, name: form.name.trim() }, projectIds);
+      await onSubmit({ ...form, name: form.name.trim(), postalCode: formatPostalCode(form.postalCode) }, projectIds);
     } catch (e) {
       setError(e instanceof Error ? e.message : "保存に失敗しました");
       setBusy(false);
@@ -199,6 +234,36 @@ function CustomerModalBody({
         {text("contactPerson", "先方担当者名")}
         {text("phone", "電話番号", "tel")}
         {text("email", "メールアドレス", "email")}
+        <Field label="郵便番号" className="sm:col-span-2">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              placeholder="例：105-0001"
+              maxLength={8}
+              value={form.postalCode}
+              onChange={(e) => changePostalCode(e.target.value)}
+              onBlur={() => set("postalCode", formatPostalCode(form.postalCode))}
+              className={`${inputClass.replace("w-full", "")} w-36`}
+            />
+            <Button
+              variant="secondary"
+              onClick={() => lookupAddress(form.postalCode)}
+              disabled={postalDigits(form.postalCode).length !== 7 || zip.state === "loading"}
+            >
+              住所を検索
+            </Button>
+          </div>
+          {zip.state !== "idle" && (
+            <p
+              className={`mt-1 text-xs ${zip.state === "error" ? "text-red-600" : "text-slate-500"}`}
+              aria-live="polite"
+            >
+              {zip.state === "loading" ? "住所を検索しています…" : zip.message}
+            </p>
+          )}
+        </Field>
         <div className="sm:col-span-2">{text("address", "住所")}</div>
         <Field label="関わっている案件" className="sm:col-span-2">
           <ProjectMultiSelect

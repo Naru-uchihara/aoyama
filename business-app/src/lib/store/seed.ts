@@ -5,14 +5,14 @@ export function createSeedData() {
   const ts = "2026-04-01T09:00:00.000Z";
 
   const customers: Customer[] = [
-    ["c1", "株式会社サンプル商事", "商社", "山田 太郎", "03-0000-0001", "yamada@example.com", "東京都港区"],
-    ["c2", "テスト工業株式会社", "製造業", "佐藤 花子", "06-0000-0002", "sato@example.com", "大阪府大阪市"],
-    ["c3", "みどり不動産株式会社", "不動産", "鈴木 一郎", "052-000-0003", "suzuki@example.com", "愛知県名古屋市"],
-    ["c4", "ひかりクリニック", "医療", "高橋 美咲", "092-000-0004", "takahashi@example.com", "福岡県福岡市"],
-    ["c5", "株式会社クラウドテック", "IT", "田中 健", "03-0000-0005", "tanaka@example.com", "東京都渋谷区"],
-    ["c6", "さくら物流株式会社", "物流", "渡辺 さくら", "045-000-0006", "watanabe@example.com", "神奈川県横浜市"],
-  ].map(([id, name, industry, contactPerson, phone, email, address]) => ({
-    id, name, industry, contactPerson, phone, email, address,
+    ["c1", "株式会社サンプル商事", "商社", "山田 太郎", "03-0000-0001", "yamada@example.com", "105-0001", "東京都港区虎ノ門"],
+    ["c2", "テスト工業株式会社", "製造業", "佐藤 花子", "06-0000-0002", "sato@example.com", "530-0001", "大阪府大阪市北区梅田"],
+    ["c3", "みどり不動産株式会社", "不動産", "鈴木 一郎", "052-000-0003", "suzuki@example.com", "460-0008", "愛知県名古屋市中区栄"],
+    ["c4", "ひかりクリニック", "医療", "高橋 美咲", "092-000-0004", "takahashi@example.com", "810-0001", "福岡県福岡市中央区天神"],
+    ["c5", "株式会社クラウドテック", "IT", "田中 健", "03-0000-0005", "tanaka@example.com", "150-0002", "東京都渋谷区渋谷"],
+    ["c6", "さくら物流株式会社", "物流", "渡辺 さくら", "045-000-0006", "watanabe@example.com", "220-0012", "神奈川県横浜市西区みなとみらい"],
+  ].map(([id, name, industry, contactPerson, phone, email, postalCode, address]) => ({
+    id, name, industry, contactPerson, phone, email, postalCode, address,
     note: "", createdAt: ts, updatedAt: ts,
   }));
 

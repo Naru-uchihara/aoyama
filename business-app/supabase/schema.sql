@@ -19,6 +19,7 @@ create table if not exists customers (
   contact_person text not null default '',
   phone text not null default '',
   email text not null default '',
+  postal_code text not null default '',
   address text not null default '',
   note text not null default '',
   created_at timestamptz not null default now(),

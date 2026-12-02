@@ -36,6 +36,7 @@ export type Customer = {
   contactPerson: string;
   phone: string;
   email: string;
+  postalCode: string; // 123-4567 の形式
   address: string;
   note: string;
   createdAt: string;

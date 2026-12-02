@@ -101,7 +101,10 @@ export default function CustomerDetailPage() {
                 </a>
               )}
             </Item>
-            <Item label="住所">{customer.address}</Item>
+            <Item label="住所">
+              {(customer.postalCode || customer.address) &&
+                [customer.postalCode && `〒${customer.postalCode}`, customer.address].filter(Boolean).join(" ")}
+            </Item>
             <Item label="確定売上高（累計・税抜）">{formatYen(salesOf(related))}</Item>
           </dl>
           {customer.note && (

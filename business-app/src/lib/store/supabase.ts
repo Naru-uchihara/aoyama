@@ -52,6 +52,7 @@ const toCustomer = (r: Row): Customer => ({
   contactPerson: (r.contact_person as string) ?? "",
   phone: (r.phone as string) ?? "",
   email: (r.email as string) ?? "",
+  postalCode: (r.postal_code as string) ?? "",
   address: (r.address as string) ?? "",
   note: (r.note as string) ?? "",
   createdAt: r.created_at as string,
@@ -65,6 +66,7 @@ const fromCustomer = (c: Partial<CustomerInput>): Row => {
   if (c.contactPerson !== undefined) r.contact_person = c.contactPerson;
   if (c.phone !== undefined) r.phone = c.phone;
   if (c.email !== undefined) r.email = c.email;
+  if (c.postalCode !== undefined) r.postal_code = c.postalCode;
   if (c.address !== undefined) r.address = c.address;
   if (c.note !== undefined) r.note = c.note;
   return r;
