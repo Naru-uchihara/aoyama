@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
-/* 参考デザインに合わせたティール系のブランドカラー */
+/* ロゴ（黒×金）に合わせたゴールド系のブランドカラー */
 @theme {
-  --color-brand-50: #ecfbf7;
-  --color-brand-100: #d0f4ea;
-  --color-brand-200: #a3e8d6;
-  --color-brand-300: #6fd6bf;
-  --color-brand-400: #3fbfa5;
-  --color-brand-500: #2bb193;
-  --color-brand-600: #1f9079;
-  --color-brand-700: #1c7363;
+  --color-brand-50: #f8f5ed;
+  --color-brand-100: #efe9d6;
+  --color-brand-200: #e0d3ad;
+  --color-brand-300: #cfbb82;
+  --color-brand-400: #b99d49;
+  --color-brand-500: #a8841c;
+  --color-brand-600: #8a6c17;
+  --color-brand-700: #6f5712;
+  /* 暗い背景（ヘッダー・サイドバー）の上の文字・アイコンの色 */
+  --color-on-bg: #f5d78e;
+  /* メイン領域の背景 */
+  --color-surface: #faf7f0;
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo,
     system-ui, sans-serif;
 }
@@ -24,7 +28,7 @@ body {
   font-family: var(--font-sans);
 }
 
-/* 画面全体の背景：緑（ティール）から青への縦グラデーション */
+/* 画面全体の背景：黒系の縦グラデーション */
 .app-bg {
-  background: linear-gradient(180deg, #1f9a87 0%, #26838f 45%, #2d5f9a 100%);
+  background: linear-gradient(180deg, #1c1917 0%, #292524 45%, #0c0a09 100%);
 }

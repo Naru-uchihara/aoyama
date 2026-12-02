@@ -28,7 +28,7 @@ const PUBLIC_PATHS = ["/login", "/set-password"];
 
 export function Logo() {
   return (
-    <div className="flex items-center gap-2 text-white">
+    <div className="flex items-center gap-2 text-on-bg">
       <Image src="/logo.png" alt="" width={36} height={36} priority className="size-9 shrink-0 drop-shadow-sm" />
       <span className="text-lg font-bold tracking-wide">
         AOYAMA <span className="text-sm font-medium opacity-80">業務支援</span>
@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isPublic) return <>{children}</>;
 
   if (!checked || !user) {
-    return <div className="app-bg flex h-full items-center justify-center text-white/80">読み込み中…</div>;
+    return <div className="app-bg flex h-full items-center justify-center text-on-bg/80">読み込み中…</div>;
   }
 
   const logout = async () => {
@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="rounded p-1.5 text-white hover:bg-white/15 md:hidden"
+            className="rounded p-1.5 text-on-bg hover:bg-on-bg/15 md:hidden"
             onClick={() => setNavOpen((v) => !v)}
             aria-label="メニューを開く"
           >
@@ -101,9 +101,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-0 flex-1">
         {/* サイドバー */}
         <nav
-          className={`${navOpen ? "flex" : "hidden"} absolute top-16 bottom-0 left-0 z-30 w-60 shrink-0 flex-col bg-[#1f8a85] px-3 pt-2 pb-4 md:static md:flex md:bg-transparent`}
+          className={`${navOpen ? "flex" : "hidden"} absolute top-16 bottom-0 left-0 z-30 w-60 shrink-0 flex-col bg-[#292524] px-3 pt-2 pb-4 md:static md:flex md:bg-transparent`}
         >
-          <p className="px-3 pb-2 text-xs font-semibold text-white/60">メインメニュー</p>
+          <p className="px-3 pb-2 text-xs font-semibold text-on-bg/60">メインメニュー</p>
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -112,8 +112,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white transition-colors ${
-                      active ? "bg-white/25" : "hover:bg-white/10"
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-on-bg transition-colors ${
+                      active ? "bg-on-bg/18" : "hover:bg-on-bg/10"
                     }`}
                   >
                     <Icon className="size-4.5" />
@@ -125,18 +125,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </ul>
 
           {/* アカウント（サイドバー下部）。クリックで自分の情報を編集するポップアップを開く */}
-          <div className="mt-auto flex items-center gap-1 border-t border-white/20 pt-3">
+          <div className="mt-auto flex items-center gap-1 border-t border-on-bg/20 pt-3">
             <button
               type="button"
               onClick={() => setProfileOpen(true)}
               aria-haspopup="dialog"
               title="アカウント設定"
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 text-left text-white hover:bg-white/10"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 text-left text-on-bg hover:bg-on-bg/10"
             >
               <UserAvatar user={user} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{user.name || user.email}</span>
-                {user.name && <span className="block truncate text-xs text-white/70">{user.email}</span>}
+                {user.name && <span className="block truncate text-xs text-on-bg/70">{user.email}</span>}
               </span>
             </button>
             {!isDemoMode && (
@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={logout}
                 aria-label="ログアウト"
                 title="ログアウト"
-                className="shrink-0 rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+                className="shrink-0 rounded-lg p-2 text-on-bg/80 hover:bg-on-bg/10 hover:text-on-bg"
               >
                 <LogOut className="size-4" />
               </button>
@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* メイン領域 */}
         <ProfileModal open={profileOpen} user={user} onClose={() => setProfileOpen(false)} onSaved={setUser} />
 
-        <main className="min-w-0 flex-1 overflow-y-auto rounded-tl-3xl bg-slate-50 p-5 md:p-8">{children}</main>
+        <main className="min-w-0 flex-1 overflow-y-auto rounded-tl-3xl bg-surface p-5 md:p-8">{children}</main>
       </div>
     </div>
   );

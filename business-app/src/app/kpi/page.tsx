@@ -42,7 +42,7 @@ const PERIOD_TYPES: { value: PeriodType; label: string }[] = [
   { value: "month", label: "月" },
 ];
 
-const COLOR_SALES = "#2bb193";
+const COLOR_SALES = "#a8841c"; // メインカラー（brand-500）に合わせる
 const COLOR_EXPECTED = "#3b82c4";
 
 const axisYen = (v: number) => (v >= 10000 ? `${(v / 10000).toLocaleString("ja-JP")}万` : String(v));
