@@ -5,6 +5,7 @@ import type {
   Knowledge,
   KnowledgeInput,
   PeriodType,
+  ProfileInput,
   Project,
   ProjectInput,
   SalesTarget,
@@ -44,5 +45,12 @@ export interface AuthService {
   signOut(): Promise<void>;
   /** 招待メールから来た利用者がパスワードを設定する */
   setPassword(password: string): Promise<void>;
+  /** 表示名・アイコン画像を更新し、更新後の利用者情報を返す */
+  updateProfile(input: ProfileInput): Promise<AppUser>;
+  /**
+   * 現在のパスワードで本人確認してからメールアドレスを変更する。
+   * 確認メールのリンクを開くまで変更が保留される場合は pending: true を返す
+   */
+  changeEmail(newEmail: string, currentPassword: string): Promise<{ pending: boolean }>;
   onChange(callback: (user: AppUser | null) => void): () => void;
 }

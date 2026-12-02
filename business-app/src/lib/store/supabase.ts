@@ -206,7 +206,17 @@ export function createSupabaseStore(sb: SupabaseClient): DataStore {
 }
 
 const toUser = (u: User | null | undefined): AppUser | null =>
-  u ? { id: u.id, email: u.email ?? "" } : null;
+  u
+    ? {
+        id: u.id,
+        email: u.email ?? "",
+        name: (u.user_metadata?.display_name as string | undefined) ?? "",
+        avatarUrl: (u.user_metadata?.avatar_url as string | undefined) ?? null,
+      }
+    : null;
+
+/** アイコン画像の保存先（Storage のバケット） */
+const AVATAR_BUCKET = "avatars";
 
 export function createSupabaseAuth(sb: SupabaseClient): AuthService {
   return {
@@ -224,6 +234,49 @@ export function createSupabaseAuth(sb: SupabaseClient): AuthService {
     async setPassword(password) {
       const { error } = await sb.auth.updateUser({ password });
       if (error) throw new Error(error.message);
+    },
+    async updateProfile({ name, avatar }) {
+      const { data: current } = await sb.auth.getUser();
+      if (!current.user) throw new Error("ログインし直してください");
+      const uid = current.user.id;
+      const path = `${uid}/avatar.jpg`;
+      let avatarUrl = (current.user.user_metadata?.avatar_url as string | undefined) ?? null;
+
+      if (avatar) {
+        const { error } = await sb.storage
+          .from(AVATAR_BUCKET)
+          .upload(path, avatar, { upsert: true, contentType: avatar.type || "image/jpeg" });
+        if (error) throw new Error(`画像のアップロードに失敗しました：${error.message}`);
+        // 同じファイル名で上書きするため、キャッシュされた古い画像が出ないよう版を付ける
+        const { data } = sb.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+        avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+      } else if (avatar === null) {
+        await sb.storage.from(AVATAR_BUCKET).remove([path]);
+        avatarUrl = null;
+      }
+
+      const { data, error } = await sb.auth.updateUser({
+        data: { display_name: name, avatar_url: avatarUrl },
+      });
+      if (error || !data.user) throw new Error(error?.message ?? "保存に失敗しました");
+      return toUser(data.user)!;
+    },
+    async changeEmail(newEmail, currentPassword) {
+      const { data: current } = await sb.auth.getUser();
+      if (!current.user?.email) throw new Error("ログインし直してください");
+      // 現在のパスワードで本人確認する
+      const { error: authError } = await sb.auth.signInWithPassword({
+        email: current.user.email,
+        password: currentPassword,
+      });
+      if (authError) throw new Error("現在のパスワードが正しくありません");
+
+      const { data, error } = await sb.auth.updateUser(
+        { email: newEmail },
+        { emailRedirectTo: `${window.location.origin}/projects` },
+      );
+      if (error) throw new Error(`メールアドレスの変更に失敗しました：${error.message}`);
+      return { pending: data.user?.email !== newEmail };
     },
     onChange(callback) {
       const { data } = sb.auth.onAuthStateChange((_event, session) => callback(toUser(session?.user)));

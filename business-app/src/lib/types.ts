@@ -80,4 +80,14 @@ export type SalesTarget = {
 export type AppUser = {
   id: string;
   email: string;
+  /** 表示名（未設定なら空文字） */
+  name: string;
+  /** アイコン画像のURL（未設定なら null） */
+  avatarUrl: string | null;
+};
+
+/** プロフィール更新の入力。avatar は新しい画像、null で削除、省略で変更なし */
+export type ProfileInput = {
+  name: string;
+  avatar?: Blob | null;
 };

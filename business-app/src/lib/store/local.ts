@@ -148,17 +148,60 @@ export const localStore: DataStore = {
   },
 };
 
-const DEMO_USER: AppUser = { id: "demo", email: "demo@example.com" };
+const USER_KEY = "aoyama-demo-user";
+const DEMO_USER: AppUser = { id: "demo", email: "demo@example.com", name: "", avatarUrl: null };
 
-/** デモモードでは常にデモ利用者としてログイン済みとして扱う */
+function loadUser(): AppUser {
+  const raw = localStorage.getItem(USER_KEY);
+  if (!raw) return DEMO_USER;
+  try {
+    return { ...DEMO_USER, ...(JSON.parse(raw) as Partial<AppUser>) };
+  } catch {
+    return DEMO_USER;
+  }
+}
+
+const userListeners = new Set<(user: AppUser | null) => void>();
+
+function saveUser(user: AppUser) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  userListeners.forEach((cb) => cb(user));
+}
+
+/** 画像をブラウザに保存できるよう data URL にする */
+function toDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("画像を読み込めませんでした"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** デモモードでは常にデモ利用者としてログイン済みとして扱う（プロフィールはこのブラウザに保存） */
 export const localAuth: AuthService = {
   async getUser() {
-    return DEMO_USER;
+    return loadUser();
   },
   async signIn() {},
   async signOut() {},
   async setPassword() {},
-  onChange() {
-    return () => {};
+  async updateProfile({ name, avatar }) {
+    const user = loadUser();
+    const avatarUrl = avatar ? await toDataUrl(avatar) : avatar === null ? null : user.avatarUrl;
+    const next = { ...user, name, avatarUrl };
+    saveUser(next);
+    return next;
+  },
+  async changeEmail(newEmail) {
+    // デモモードにはパスワードがないため、本人確認は行わずにすぐ変更する
+    saveUser({ ...loadUser(), email: newEmail });
+    return { pending: false };
+  },
+  onChange(callback) {
+    userListeners.add(callback);
+    return () => {
+      userListeners.delete(callback);
+    };
   },
 };

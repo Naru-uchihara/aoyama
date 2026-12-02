@@ -3,7 +3,6 @@
 import {
   BarChart3,
   BookOpen,
-  ChevronUp,
   FolderKanban,
   LogOut,
   Menu,
@@ -12,6 +11,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ProfileModal, UserAvatar } from "@/components/ProfileModal";
 import { auth, isDemoMode } from "@/lib/store";
 import type { AppUser } from "@/lib/types";
 
@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [checked, setChecked] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   useEffect(() => {
     auth
@@ -62,12 +62,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (checked && !user && !isPublic) router.replace("/login");
   }, [checked, user, isPublic, router]);
 
-  // 画面を移動したらスマホ用メニューとユーザーメニューを閉じる
+  // 画面を移動したらスマホ用メニューを閉じる
   const [prevPath, setPrevPath] = useState(pathname);
   if (prevPath !== pathname) {
     setPrevPath(pathname);
     setNavOpen(false);
-    setMenuOpen(false);
   }
 
   if (isPublic) return <>{children}</>;
@@ -124,43 +123,38 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
           </ul>
 
-          {/* アカウント（サイドバー下部） */}
-          <div className="relative mt-auto border-t border-white/20 pt-3">
-            {menuOpen && (
-              <div className="absolute right-0 bottom-full left-0 z-40 mb-1 rounded-lg bg-white py-1 shadow-lg">
-                {isDemoMode && (
-                  // メニューを開いたときだけ保存先を知らせる
-                  <p className="border-b border-slate-100 px-4 py-2 text-xs text-amber-700">
-                    デモモード：データはこのブラウザにのみ保存されます
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={logout}
-                  disabled={isDemoMode}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:text-slate-300"
-                >
-                  <LogOut className="size-4" />
-                  ログアウト
-                </button>
-              </div>
-            )}
+          {/* アカウント（サイドバー下部）。クリックで自分の情報を編集するポップアップを開く */}
+          <div className="mt-auto flex items-center gap-1 border-t border-white/20 pt-3">
             <button
               type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm font-semibold text-white hover:bg-white/10"
+              onClick={() => setProfileOpen(true)}
+              aria-haspopup="dialog"
+              title="アカウント設定"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 text-left text-white hover:bg-white/10"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-900/70 text-xs">
-                {user.email.slice(0, 1).toUpperCase()}
+              <UserAvatar user={user} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{user.name || user.email}</span>
+                {user.name && <span className="block truncate text-xs text-white/70">{user.email}</span>}
               </span>
-              <span className="min-w-0 flex-1 truncate">{user.email}</span>
-              <ChevronUp className="size-4 shrink-0" />
             </button>
+            {!isDemoMode && (
+              <button
+                type="button"
+                onClick={logout}
+                aria-label="ログアウト"
+                title="ログアウト"
+                className="shrink-0 rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+              >
+                <LogOut className="size-4" />
+              </button>
+            )}
           </div>
         </nav>
 
         {/* メイン領域 */}
+        <ProfileModal open={profileOpen} user={user} onClose={() => setProfileOpen(false)} onSaved={setUser} />
+
         <main className="min-w-0 flex-1 overflow-y-auto rounded-tl-3xl bg-slate-50 p-5 md:p-8">{children}</main>
       </div>
     </div>
