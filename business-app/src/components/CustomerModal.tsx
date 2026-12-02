@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Field, inputClass, Modal, StatusBadge } from "@/components/ui";
 import { matches } from "@/lib/format";
 import { formatPostalCode, postalDigits, searchAddress } from "@/lib/zipcloud";
+import { HOUJIN_CREDIT, searchHoujin, type HoujinResult } from "@/lib/houjin";
 import type { Customer, CustomerInput, Project } from "@/lib/types";
 
 export const EMPTY_CUSTOMER: CustomerInput = {
@@ -112,6 +113,88 @@ function ProjectMultiSelect({
           {moving.map((p) => `「${p.name}」`).join("")}は別の顧客に紐づいています。登録すると、紐づけ先がこの顧客に変更されます。
         </p>
       )}
+    </div>
+  );
+}
+
+/** 国税庁の法人番号APIで法人を検索し、選んだ法人の情報を入力欄に入れる */
+function HoujinSearch({ onSelect }: { onSelect: (r: HoujinResult) => void }) {
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [found, setFound] = useState<{ count: number; results: HoujinResult[] } | null>(null);
+
+  const search = async () => {
+    if (!query.trim()) return setError("法人名または法人番号（13桁）を入力してください");
+    setBusy(true);
+    setError(null);
+    setFound(null);
+    try {
+      setFound(await searchHoujin(query));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "法人の検索に失敗しました");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <p className="mb-2 text-xs font-medium text-slate-600">法人番号データから入力（国税庁）</p>
+      <div className="flex gap-2">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              search();
+            }
+          }}
+          placeholder="法人名の一部、または法人番号（13桁）"
+          className={inputClass}
+        />
+        <Button variant="secondary" onClick={search} disabled={busy} className="shrink-0">
+          {busy ? "検索中…" : "法人を検索"}
+        </Button>
+      </div>
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+      {found && (
+        <div className="mt-2">
+          {found.results.length === 0 ? (
+            <p className="text-xs text-slate-500">該当する法人が見つかりませんでした</p>
+          ) : (
+            <>
+              <p className="mb-1 text-xs text-slate-500">
+                {found.count > found.results.length
+                  ? `${found.count}件中、先頭${found.results.length}件を表示しています。名前をもう少し詳しく入れると絞り込めます`
+                  : `${found.results.length}件見つかりました。選ぶと顧客名・郵便番号・住所に入ります`}
+              </p>
+              <ul className="max-h-52 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                {found.results.map((r) => (
+                  <li key={r.corporateNumber}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect(r);
+                        setFound(null);
+                      }}
+                      className="block w-full px-3 py-2 text-left hover:bg-slate-50"
+                    >
+                      <span className="block text-sm text-slate-800">{r.name}</span>
+                      <span className="block text-xs text-slate-500">
+                        {[r.postalCode && `〒${r.postalCode}`, r.address].filter(Boolean).join(" ")}
+                        {"　"}法人番号 {r.corporateNumber}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+      <p className="mt-2 text-[10px] leading-relaxed text-slate-400">{HOUJIN_CREDIT}</p>
     </div>
   );
 }
@@ -229,6 +312,20 @@ function CustomerModalBody({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <HoujinSearch
+            onSelect={(r) => {
+              zipRequest.current++; // 郵便番号の検索中なら、その結果で住所を上書きしない
+              setZip({ state: "idle" });
+              setForm((f) => ({
+                ...f,
+                name: r.name,
+                postalCode: r.postalCode || f.postalCode,
+                address: r.address || f.address,
+              }));
+            }}
+          />
+        </div>
         <div className="sm:col-span-2">{text("name", "顧客名", "text", true)}</div>
         {text("industry", "業種")}
         {text("contactPerson", "先方担当者名")}

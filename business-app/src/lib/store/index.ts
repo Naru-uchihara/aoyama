@@ -13,3 +13,10 @@ const supabase = !isDemoMode ? createSupabase(url!, anonKey!) : null;
 
 export const store: DataStore = supabase ? createSupabaseStore(supabase) : localStore;
 export const auth: AuthService = supabase ? createSupabaseAuth(supabase) : localAuth;
+
+/** サーバー側の API（/api/…）に本人確認として渡すトークン。デモモードでは null */
+export async function getAccessToken(): Promise<string | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
+}
