@@ -98,6 +98,8 @@ export default function KpiPage() {
   const [periodValue, setPeriodValue] = useState(currentPeriod("year").value);
   const [targetOpen, setTargetOpen] = useState(false);
   const [targetInput, setTargetInput] = useState("");
+  const [targetError, setTargetError] = useState<string | null>(null);
+  const [targetBusy, setTargetBusy] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "sales", asc: false });
 
   const { data, error, loading, reload } = useData(async () => {
@@ -179,10 +181,27 @@ export default function KpiPage() {
   );
 
   const saveTarget = async () => {
-    const n = Number(targetInput.replace(/[,，¥円\s]/g, ""));
-    await store.saveTarget(period.type, period.value, targetInput.trim() === "" || Number.isNaN(n) ? null : Math.round(n));
-    await reload();
-    setTargetOpen(false);
+    // 空欄なら目標を削除。数値として読めない入力は削除せずエラーにする
+    const raw = targetInput.normalize("NFKC").replace(/[,¥円\s]/g, "");
+    let amount: number | null = null;
+    if (raw !== "") {
+      const n = Number(raw);
+      if (!/^\d+(\.\d+)?$/.test(raw) || !Number.isFinite(n)) {
+        return setTargetError("目標金額は0以上の数字で入力してください（例：20000000）");
+      }
+      amount = Math.round(n);
+    }
+    setTargetBusy(true);
+    setTargetError(null);
+    try {
+      await store.saveTarget(period.type, period.value, amount);
+      await reload();
+      setTargetOpen(false);
+    } catch (e) {
+      setTargetError(e instanceof Error ? e.message : "保存に失敗しました");
+    } finally {
+      setTargetBusy(false);
+    }
   };
 
   return (
@@ -225,6 +244,7 @@ export default function KpiPage() {
             <Button
               onClick={() => {
                 setTargetInput(target ? String(target.amount) : "");
+                setTargetError(null);
                 setTargetOpen(true);
               }}
             >
@@ -391,8 +411,8 @@ export default function KpiPage() {
         width="max-w-md"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setTargetOpen(false)}>キャンセル</Button>
-            <Button onClick={saveTarget}>保存する</Button>
+            <Button variant="secondary" onClick={() => setTargetOpen(false)} disabled={targetBusy}>キャンセル</Button>
+            <Button onClick={saveTarget} disabled={targetBusy}>保存する</Button>
           </>
         }
       >
@@ -406,6 +426,7 @@ export default function KpiPage() {
           />
         </Field>
         <p className="mt-2 text-xs text-slate-400">空欄で保存すると、この期間の目標を削除します。</p>
+        {targetError && <p className="mt-2 text-sm text-red-600">{targetError}</p>}
       </Modal>
     </div>
   );

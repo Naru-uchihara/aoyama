@@ -137,7 +137,12 @@ export function createSupabaseStore(sb: SupabaseClient): DataStore {
         check(await sb.from("customers").insert(fromCustomer(input)).select().single()),
       );
       if (projectIds.length) {
-        check(await sb.from("projects").update({ customer_id: c.id }).in("id", projectIds));
+        const linked = await sb.from("projects").update({ customer_id: c.id }).in("id", projectIds);
+        if (linked.error) {
+          // 案件の紐づけに失敗したら、作成した顧客を取り消して再登録時の重複を防ぐ
+          await sb.from("customers").delete().eq("id", c.id);
+          throw new Error(linked.error.message);
+        }
       }
       return c;
     },

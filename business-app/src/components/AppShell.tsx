@@ -46,10 +46,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    auth.getUser().then((u) => {
-      setUser(u);
-      setChecked(true);
-    });
+    auth
+      .getUser()
+      // 確認に失敗した場合は未ログインとして扱い、ログイン画面へ進める
+      .catch(() => null)
+      .then((u) => {
+        setUser(u);
+        setChecked(true);
+      });
     return auth.onChange(setUser);
   }, []);
 
@@ -106,7 +110,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <ChevronDown className="size-4" />
             </button>
             {menuOpen && (
-              <div className="absolute right-0 z-40 mt-1 w-44 rounded-lg bg-white py-1 shadow-lg">
+              <div className="absolute right-0 z-40 mt-1 w-56 rounded-lg bg-white py-1 shadow-lg">
+                {isDemoMode && (
+                  // ヘッダーには出さず、メニューを開いたときだけ保存先を知らせる
+                  <p className="border-b border-slate-100 px-4 py-2 text-xs text-amber-700">
+                    デモモード：データはこのブラウザにのみ保存されます
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={logout}
