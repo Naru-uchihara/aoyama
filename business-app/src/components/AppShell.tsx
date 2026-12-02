@@ -93,11 +93,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
         </div>
         <div className="flex items-center gap-3">
-          {isDemoMode && (
-            <span className="hidden rounded-full bg-amber-300/90 px-3 py-1 text-xs font-bold text-amber-900 sm:inline">
-              デモモード（データはこのブラウザに保存）
-            </span>
-          )}
           <div className="relative">
             <button
               type="button"
